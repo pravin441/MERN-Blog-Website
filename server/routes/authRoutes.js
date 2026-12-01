@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
-import { login, register } from '../controllers/authController.js'
+import { getMe, login, register, updateProfile } from '../controllers/authController.js'
+import { protect } from '../middleware/auth.js'
 import validate from '../middleware/validate.js'
-import { loginRules, registerRules } from '../validators/authValidator.js'
+import { loginRules, profileRules, registerRules } from '../validators/authValidator.js'
 
 const router = Router()
 
-// Stricter limit on login and register to slow down password guessing
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -17,5 +17,7 @@ const authLimiter = rateLimit({
 
 router.post('/register', authLimiter, registerRules, validate, register)
 router.post('/login', authLimiter, loginRules, validate, login)
+router.get('/me', protect, getMe)
+router.put('/profile', protect, profileRules, validate, updateProfile)
 
 export default router
